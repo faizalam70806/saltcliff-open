@@ -709,3 +709,5 @@ SK.diag = function () {
 };
 
 SK.init = function () { /* everything is built lazily on first use */ };
+// Visual mode: build every keyframe track during boot so the first serve/stroke doesn't hitch.
+SK.initVisual = function () { SK.diag(); };
