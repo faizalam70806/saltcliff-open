@@ -27,7 +27,7 @@ RA.tune = {
   // movement (m/s, m/s²): vmax/acc = base + rating * movement/100; brake = acc * brakeMul
   vmaxBase: 4.0, vmaxRating: 2.0, accBase: 5, accRating: 4, brakeMul: 2.2,
   reactBase: 0.3, reactRating: 0.1,        // reaction after the opponent's contact (s)
-  returnReactBase: 0.14, retReactPace: 0.2, retReactKmh: 150, returnReactRating: 0.08,
+  returnReactBase: 0.14, retReactPace: 0.2, retReactSurf: 0.04, retReactKmh: 150, returnReactRating: 0.08,
   setTime: 0.04,                             // time to be set before contact (planning)
   snap: 0.32,                                // residual (m) absorbed without stretching
   lungeExtra: 0.3,                           // beyond strokes.reach().lateral = miss
@@ -42,7 +42,7 @@ RA.tune = {
   serveTop: { flat: 45, slice: 120, kick: 330 }, serveSide: { flat: 0, slice: 100, kick: -60 },
   serveDepth1: [0.65, 0.35], serveDepth2: [1.35, 1.0],   // inside the service line [safe, aggressive]
   serveWidth1: [0.6, 0.35], serveWidth2: [1.0, 0.75],    // inside the side / centre line
-  sErrEl: 0.013, sErrAz: 0.022, sErrSpd: 0.02, sSkillA: 1.75, sSkillB: 0.9, sPow: 1.2, secondNerves: 1.8,
+  sErrEl: 0.0122, sErrAz: 0.022, sErrSpd: 0.02, sSkillA: 1.75, sSkillB: 0.9, sPow: 1.2, secondNerves: 1.62,
   servePlaceA: 1.4, servePlaceB: 0.6, footFault: 0.0015, maxLets: 5,
   svChance: 1.0, svSecond: 0.45,             // serve-and-volley chance = netRush² * svChance (second: * svSecond)
   // rally shot choice
@@ -54,7 +54,7 @@ RA.tune = {
   paceAggr: 0.16, paceNet: 0.1,             // surface pace (−1 slow .. +1 fast) tactical shifts
   // execution error (radians / fraction)
   errEl: 0.011, errAz: 0.02, errSpd: 0.025, skillA: 1.6, skillB: 0.8,
-  dVin: 0.35, vinRef: 18, dSpin: 0.25, dLow: 0.5, dHigh: 0.3, dStretch: 1.4, dRun: 0.3, dServe: 2.0, serveRef: 30, dPace: 0.6,
+  dVin: 0.35, vinRef: 18, dSpin: 0.25, dLow: 0.5, dHigh: 0.3, dStretch: 1.4, dRun: 0.3, dServe: 2.3, serveRef: 30, dPace: 0.6,
   catD: { drive: 0, attack: 0.15, pass: 0.25, slice: 0.05, block: 0.05, lob: 0.15, drop: 0.5, volley: 0.1, smash: 0.1 },
   pressureErr: 0.4, windErr: 0.15, mishit: 0.04,
   forcedD: 0.5, backMul: 1.6,                              // external difficulty above which an error is "forced"
@@ -426,7 +426,7 @@ PP.strike = function () {
   // receiver
   var ar = this.ai[this.rv];
   // faster serves are harder to read: the return reaction grows with pace
-  ar.moveAt = this.t + this.pp[this.rv].retReact + K.retReactPace * Math.max(0, kmh - K.retReactKmh) / 40; ar.runDist = 0;
+  ar.moveAt = this.t + this.pp[this.rv].retReact + K.retReactPace * Math.max(0, kmh - K.retReactKmh) / 40 + K.retReactSurf * Math.max(0, this.pace + 1.4); ar.runDist = 0;
   if (!ff) this.planFor(this.rv); else this.plan = null;
 };
 // Aim refinement: SC.ball.solve gets the trajectory close; a couple of Newton steps on launch

@@ -31,8 +31,8 @@ var ROLL_VY = BA.ROLL_VY = 0.5;                // below this impact speed the ba
 // Surfaces. e: vertical COR at ~7 m/s impact, mu: sliding friction, roll: rolling resistance (×g).
 // ITF court pace rating ≈ 100(1−μ) + 150(0.81−e).
 BA.surfaceParams = {
-  grass: { e: 0.72, mu: 0.55, roll: 0.05 },
-  carpet: { e: 0.74, mu: 0.57, roll: 0.04 },
+  grass: { e: 0.71, mu: 0.50, roll: 0.05 },
+  carpet: { e: 0.74, mu: 0.60, roll: 0.04 },
   hard: { e: 0.80, mu: 0.63, roll: 0.035 },
   clay: { e: 0.82, mu: 0.75, roll: 0.07 }
 };
