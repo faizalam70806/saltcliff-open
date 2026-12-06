@@ -66,7 +66,7 @@ CW.update = function (dt, info) {
           if ((sdot > 0.36 && v.elev < 80) || v.elev > 62) t = 1;
         }
       } else if (d.kind === 'bigroof') {
-        t = (CW.roofClosed && v.elev > 14) ? 1 : 0;
+        t = v.elev > 14 ? 1 : 0;   // the roof frame + panels always dissolve in diorama views (open panels park over the stands)
       }
     }
     s.target = t;
