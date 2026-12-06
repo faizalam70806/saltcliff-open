@@ -148,8 +148,8 @@ LI.update = function (dt, info) {
   var skyTop = mixHex(cur.skyTop, P.slate2, oc * 0.7), skyBot = mixHex(cur.skyBottom, P.mist, oc * 0.6);
   if (skyTop !== LI._skyTop || skyBot !== LI._skyBot) { LI._skyTop = skyTop; LI._skyBot = skyBot; SC.render.setSky(skyTop, skyBot); }
   var f = LI.flood;
-  LI.spots.forEach(function (sp) { sp.intensity = f * 1.25; sp.visible = f > 0.02; });
-  LI.cones.forEach(function (c, i) { c.material.opacity = f * (indoor ? 0.05 : 0.11) * (0.4 + 0.6 * LI.night); c.visible = f > 0.05 && LI.night > 0.2 && SC.cutaway.fadeOf(LI.towers[i].cut) < 0.5; });
+  LI.spots.forEach(function (sp) { sp.intensity = f * 0.45; sp.visible = f > 0.02; });
+  LI.cones.forEach(function (c, i) { c.material.opacity = f * (indoor ? 0.04 : 0.075) * (0.4 + 0.6 * LI.night); c.visible = f > 0.05 && LI.night > 0.2 && SC.cutaway.fadeOf(LI.towers[i].cut) < 0.5; });
   var on = f > 0.3;
   LI.lampMeshes.forEach(function (m, i) { m.material = on ? LI._lampOn : LI._lampOff; m.visible = SC.cutaway.fadeOf(LI.towers[i].cut) < 0.5; });
 };
