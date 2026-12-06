@@ -403,3 +403,49 @@ literal DOM ids across files, event names, roster/sponsor ids and names; forbidd
 WebSocket, `import()`/`require`, `document.write`, `Math.random`, `speechSynthesis`, `new Audio`,
 external URLs, asset files, `debugger`, `with`); unknown or undocumented event names; external scripts
 other than three.js r128 from cdnjs.
+
+## 13. Cross-module APIs (what the stubs promise; real modules must keep these signatures)
+
+Every module may add more, but these are what other modules call. A function returning a **Task**
+must always finish (or be cancellable) — never leave a director scene waiting forever; headless/sim
+versions return `SC.util.doneTask()`.
+
+**people** (`SC.people`, visual only — the director guards calls with `if (SC.people.goto)` in sim)
+* Entity ids: `player0` `player1` (slots), `umpire`, `announcer`, `ballkid0..5`, `line0..3`, `ground0..5`
+  (covers crew), `sponsorRep`, `tournamentDirector`, `coinKid`. `ids()`, `get(id) → {id,pos,facing,anim,item,visible}`.
+* `place(id, pos, facing?)`, `goto(id, dest, {run?, allowCourt?}) → Task` (walk-grid path; players/staff
+  use allowCourt), `act(id, animName, {dur?, loop?}) → Task` (finishes after `dur`; looping anims finish
+  immediately and keep playing), `face(id, yaw|point)`, `hold(id, item|null)` (items: `towel bottle
+  trophy plate coin umbrella mic racketBag flag`), `show(id, bool)`.
+* When `SC.state.live.players[i].driver === 'people'` people writes that player's live state from its
+  entity; when it is `'rally'` it only reads it (and poses it with `SC.strokes.pose`).
+* `crowd.react(kind, intensity, slot?)` (also driven by `crowd:react`), `crowd.umbrellas(bool)`,
+  `crowd.fill(0..1)` (seated fraction; arrival fills it), `crowd.stand(bool)` (ovation).
+* Ball kids chase dead balls and feed balls to the server on their own from rally/point events.
+
+**weather** (`SC.weather`, headless) — `mode`, `raining`, `rain` 0..1, `indoor`, `windNow {x,z,speed,dir}`,
+`wind(pos, t) → {x,y,z}` m/s (gusty; zero indoors; deterministic for a given seed+t), `set(mode)`,
+`pullCovers(on) → Task`, `covers {progress, moving}`, `fx.chalk(pos)`, `fx.puff(pos, surface)`,
+`fx.splash(pos)`, `fx.streamers(pos)`, `fx.confetti()`, `fx.sparkle(pos)`, `fx.divot(pos)`,
+`fx.coin(pos) → Task` (result `'heads'|'tails'`). Rain is decided by weather (showers mode) and
+announced with `rain:start`/`rain:stop`; the director reacts (delay, covers, resume).
+In sim mode rain never starts (sim stats must be rain-free).
+
+**venue** (`SC.venue`) — `roof {closed, progress}`, `setRoof(closed)` (also sets `SC.cutaway.roofClosed`;
+carpet ⇒ closed), `ferry {state:'away'|'arriving'|'docked'|'leaving', pos}`, `ferryArrive() → Task`
+(emits `ferry:docked`), `board.show({kind:'score'|'text'|'replay'|'speed', text?})` (giant LED board),
+`clock` (lighthouse clock follows sim time of day).
+
+**court** (`SC.court`) — `setSurface(id)` (colours, textures, bounce marks), `addMark(pos, {kind})`
+(clay keeps marks; others fade), `clearMarks()`, `wear` 0..1 (grass wear behind baselines grows with
+points), `netHit(pos, cord)` (net shake), `aimMarker(slot, {x,z}|null)`.
+
+**audio** (`SC.audio`) — `enabled`, `enable(on)` (the only way sound starts; needs a user gesture),
+`say(who, text)` (a short synthesised blip/chime cue — no speech synthesis), `play(name, opts)`.
+Reacts to bus events by itself (hits, bounces, calls, crowd, announcements).
+
+**ui** (`SC.ui`) — `toast(text, tone?)`. Owns all DOM except the canvas and the boot text.
+
+**director** (`SC.director`) — see §10. `phase`, `running`, `point` (current Point or null).
+
+**rally** — see §9. **strokes** — see §8/§9. **ball** — see §9.
