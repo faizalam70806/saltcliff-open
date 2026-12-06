@@ -1,0 +1,9 @@
+{
+  "core": ["core/ns.js", "core/rng.js", "core/bus.js", "core/palette.js", "core/data.js", "core/layout.js", "core/walk.js", "core/rig.js",
+           "core/scoring.js", "core/state.js", "core/stats.js", "core/replay.js", "core/font.js", "core/geo.js",
+           "core/render.js", "core/camera.js", "core/cutaway.js", "core/lighting.js"],
+  "modules": ["strokes", "ball", "weather", "rally", "director", "court", "venue", "people", "audio", "ui"],
+  "tail": ["core/main.js"],
+  "cdn": "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
+  "vendor": "vendor/three.r128.min.js"
+}
