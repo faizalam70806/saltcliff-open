@@ -179,7 +179,8 @@ G.canvasTex = function (w, h, draw) {
   var ctx = cv.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   var tex = new THREE.CanvasTexture(cv);
-  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+  // crisp when magnified, area-averaged when minified so 1-px glyph strokes never drop out at low resolution
+  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true;
   var o = { tex: tex, canvas: cv, ctx: ctx, w: w, h: h };
   o.redraw = function (fn) { (fn || draw)(ctx, w, h); tex.needsUpdate = true; };
   if (draw) o.redraw();

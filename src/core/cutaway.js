@@ -71,9 +71,11 @@ CW.update = function (dt, info) {
     }
     s.target = t;
     var speed = 2.6;   // full dissolve in ~0.4 s
+    if (!CW._snapped) s.fade = t;   // first frame: start already cut away, no dissolve flicker on load
     if (s.fade < t) s.fade = Math.min(t, s.fade + rdt * speed); else if (s.fade > t) s.fade = Math.max(t, s.fade - rdt * speed);
     s.uniform.value = s.fade;
     var vis = s.fade < 0.999;
     for (var i = 0; i < s.objects.length; i++) if (s.objects[i].visible !== vis) s.objects[i].visible = vis;
   });
+  CW._snapped = true;
 };

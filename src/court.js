@@ -486,7 +486,7 @@ function buildNet() {
   bg.boundingSphere.radius += 0.5; tg.boundingSphere.radius += 0.5;
   var body = new THREE.Mesh(bg, new THREE.MeshLambertMaterial({ color: SC.palette.hex(PC.coal), transparent: true, opacity: 0.55, depthWrite: false, side: THREE.DoubleSide }));
   body.castShadow = false; body.receiveShadow = false; body.name = 'court-net';
-  var tape = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ color: SC.palette.hex(PC.white) }));
+  var tape = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ color: SC.palette.hex(PC.white), emissive: 0x6a6a6a }));   // flat-lit so the band reads as one unbroken white line
   tape.castShadow = true; tape.receiveShadow = true; tape.name = 'court-net-tape';
   return [body, tape];
 }
@@ -791,11 +791,11 @@ CO.update = function (dt, info) {
     var projX = Math.sqrt(e[0] * e[0] + e[4] * e[4]), projZ = Math.sqrt(e[2] * e[2] + e[6] * e[6]), projY = Math.abs(e[5]);
     var texel = SC.render.texelWorld(SC.cam.zoom || 64);
     if (texel > 0 && isFinite(texel)) {
-      var minX = Math.min(0.6, 1.1 * texel / Math.max(0.25, projX)), minZ = Math.min(0.6, 1.1 * texel / Math.max(0.25, projZ));
+      var minX = Math.min(0.6, 1.5 * texel / Math.max(0.25, projX)), minZ = Math.min(0.6, 1.5 * texel / Math.max(0.25, projZ));
       if (Math.abs(minX - V.lastMinX) > V.lastMinX * 0.03 || Math.abs(minZ - V.lastMinZ) > V.lastMinZ * 0.03) {
         V.lastMinX = minX; V.lastMinZ = minZ;
         writeLines(minX, minZ);
-        V.tapeH = clamp(1.1 * texel / Math.max(0.25, projY), 0.063, 0.3);
+        V.tapeH = clamp(1.8 * texel / Math.max(0.25, projY), 0.063, 0.3);
         V.tapeD = clamp(0.55 * texel / Math.max(0.25, projZ), 0.015, 0.15);
         V.strapHW = clamp(0.55 * texel / Math.max(0.25, projX), 0.025, 0.2);
         V.markMin = 0.9 * texel / Math.max(0.3, Math.min(projX, projZ));
