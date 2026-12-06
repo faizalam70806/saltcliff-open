@@ -305,7 +305,7 @@ function buildPlinth(b) {
   var B = L.BEACH;
   stack(t, B.x0, B.z0, B.x1, B.z1, [[-20.9, B.y, P.sand], [-21.6, -20.9, P.sandWet]].concat(chalkBands(-21.6, SLAB, false).map(function (x) { return [x[0], x[1], x[2] === P.white ? P.chalkShade : x[2]]; })), {}, P.sand);
   // wet sand terraces sloping into the sea
-  [[76, 77.2, -20.45], [77.2, 78.4, -21.05], [78.4, 79.6, -21.85]].forEach(function (s) { t.boxMinMax(B.x0, SLAB, s[0], B.x1, s[1], s[2], P.sandWet, { top: P.sandWet }); });
+  [[76, 77.2, -20.45], [77.2, 78.4, -21.05], [78.4, 79.6, -21.85]].forEach(function (s) { t.boxMinMax(B.x0, SLAB, s[0], B.x1, s[2], s[1], P.sandWet, { top: P.sandWet }); });
   R.landRects.push({ x0: B.x0, x1: B.x1, z0: 76, z1: 79.6 });
   // rubble between the beach and the headland
   for (var z = 56; z < 62; z += 2) { var h = rngV.float(-21.8, -20.6); t.boxMinMax(52, SLAB, z, 54, h, z + 2, P.slate3, { top: P.slate2 }); }
