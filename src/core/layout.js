@@ -102,7 +102,7 @@ L.LINESTAFF = [
   { x: 8.6, z: -6.4, yaw: -Math.PI / 2 }, { x: -8.6, z: 6.4, yaw: Math.PI / 2 }
 ];   // seated TrueLine review officials
 L.COVERS = { x0: -6.6, x1: 6.6, z0: -13.6, z1: 13.6, rollZ: 16.8, y: 0.02 };   // rolled at the south end, pulled north
-L.GROUNDSTAFF_HOME = { x: -8.8, z: 16.5 };
+L.GROUNDSTAFF_HOME = { x: -11.6, z: 20.1 };   // off the playing area, by the south-west gate
 L.CEREMONY = { stage: { x: 0, z: 8.5 }, yaw: 0, trophyTable: { x: 2.2, z: 7.2 } };  // winners face +z (south, sea)
 L.COIN_TOSS = { x: -1.2, z: 0 };
 L.SPEED_BOARDS = [ { x: -8.9, z: -18.25 }, { x: 8.9, z: 18.25 } ];

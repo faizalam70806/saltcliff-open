@@ -877,21 +877,25 @@ function wm(arr, i, x, y, z, yaw, rx, s) {   // M = T · Ry(yaw) · Rx(rx) · S(
   arr[o + 12] = x; arr[o + 13] = y; arr[o + 14] = z; arr[o + 15] = 1;
 }
 function wz(arr, i) { var o = i * 16; for (var k = 0; k < 16; k++) arr[o + k] = 0; }
-var colTmp = null;
+var colTmp = null, instMat = null;
 function inst(builder, count, cast) {
-  var m = new THREE.InstancedMesh(builder.geometry(), SC.geo.vc(), Math.max(1, count));
+  // own material: r128 reuses a shared material's instancing program even when it was compiled
+  // without per-instance colour (another module's InstancedMesh), which would leave every fan white
+  if (!instMat) instMat = SC.geo.vc().clone();
+  var m = new THREE.InstancedMesh(builder.geometry(), instMat, Math.max(1, count));
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   m.frustumCulled = false; m.castShadow = !!cast; m.receiveShadow = true;
   var arr = m.instanceMatrix.array;
-  for (var i = 0; i < Math.max(1, count); i++) wz(arr, i);
+  var white = new THREE.Color(1, 1, 1);
+  for (var i = 0; i < Math.max(1, count); i++) { wz(arr, i); m.setColorAt(i, white); }
   SC.render.add(m);
   return m;
 }
 function setCol(m, i, hex) { colTmp.setHex(hex); m.setColorAt(i, colTmp); }
 
 // ------------------------------------------------------------------ seated crowd
-var SHIRTS = ['white', 'white', 'chalk', 'sky', 'skyLight', 'blue', 'navy', 'red', 'coral', 'yellow', 'gold', 'lime', 'jade', 'teal',
-  'lilac', 'pink', 'orange', 'sand', 'slate1', 'crimson', 'purple', 'shallow', 'grassLight', 'cyan', 'amber', 'white', 'navy'];
+var SHIRTS = ['white', 'sky', 'blue', 'navy', 'red', 'coral', 'yellow', 'gold', 'lime', 'jade', 'teal', 'blue', 'red',
+  'lilac', 'pink', 'orange', 'crimson', 'purple', 'cyan', 'amber', 'navy', 'seaTeal', 'maroon', 'green3', 'plum'];
 var HATS = ['white', 'chalk2', 'sandLight', 'navy', 'red', 'yellow', 'sky', 'woodLight', 'white'];
 var UMBS = ['red', 'navy', 'yellow', 'white', 'jade', 'coral', 'blue', 'purple', 'teal', 'orange', 'gold', 'pink'];
 var TROUS = ['navy', 'slate3', 'slate4', 'sand', 'chalk2', 'woodDark', 'blue', 'white', 'green4', 'sandWet'];
@@ -944,14 +948,14 @@ function buildCrowd() {
   CRA.umbN = umbs;
   // geometry (local: origin at seat-surface centre, facing +Z)
   var gb = SC.geo.builder();
-  gb.box(0, 0, 0.1, 0.34, 0.13, 0.36, PC.slate2); gb.box(0, -0.4, 0.26, 0.3, 0.4, 0.12, PC.slate2); gb.box(0, 0.08, -0.02, 0.36, 0.48, 0.21, PC.white);
+  gb.box(0, 0, 0.1, 0.5, 0.15, 0.4, PC.slate2); gb.box(0, -0.4, 0.27, 0.46, 0.4, 0.16, PC.slate2); gb.box(0, 0.08, -0.02, 0.52, 0.5, 0.3, PC.white);
   var gh = SC.geo.builder();     // relative to the neck pivot
-  gh.box(0, 0, 0, 0.09, 0.05, 0.09, PC.white); gh.box(0, 0.04, 0, 0.2, 0.22, 0.21, PC.white);
-  gh.box(0, 0.2, -0.01, 0.215, 0.07, 0.225, PC.slate3); gh.box(0, 0.06, -0.1, 0.215, 0.16, 0.03, PC.slate3);
+  gh.box(0, 0, 0, 0.14, 0.05, 0.14, PC.white); gh.box(0, 0.04, 0, 0.34, 0.32, 0.34, PC.white);
+  gh.box(0, 0.3, -0.01, 0.36, 0.09, 0.36, PC.slate3); gh.box(0, 0.08, -0.165, 0.36, 0.24, 0.04, PC.slate3);
   var ga = SC.geo.builder();     // relative to the shoulder line
-  ga.box(0.215, -0.4, 0, 0.08, 0.42, 0.08, PC.white, BOT); ga.box(-0.215, -0.4, 0, 0.08, 0.42, 0.08, PC.white, BOT);
+  ga.box(0.3, -0.4, 0, 0.12, 0.42, 0.13, PC.white, BOT); ga.box(-0.3, -0.4, 0, 0.12, 0.42, 0.13, PC.white, BOT);
   var gt = SC.geo.builder();     // hat, relative to the neck pivot
-  gt.box(0, 0.21, 0, 0.23, 0.08, 0.24, PC.white); gt.box(0, 0.21, 0, 0.34, 0.02, 0.35, PC.white);
+  gt.box(0, 0.33, 0, 0.37, 0.1, 0.37, PC.white); gt.box(0, 0.33, 0, 0.5, 0.03, 0.5, PC.white);
   var gu = SC.geo.builder();     // umbrella, relative to its base
   gu.box(0, 0, 0, 0.03, 0.6, 0.03, PC.slate3); gu.box(0, 0.55, 0, 0.9, 0.06, 0.9, PC.white, BOT);
   gu.box(0, 0.61, 0, 0.6, 0.06, 0.6, PC.white); gu.box(0, 0.67, 0, 0.3, 0.05, 0.3, PC.white);
@@ -1043,13 +1047,13 @@ function buildWalkers() {
   var R = rng, i;
   WK = [];
   var gb = SC.geo.builder();
-  gb.box(0, 0.8, 0, 0.32, 0.12, 0.2, PC.slate2); gb.box(0, 0.88, 0, 0.36, 0.52, 0.22, PC.white);
-  gb.box(0.22, 0.9, 0, 0.08, 0.5, 0.08, PC.mist, BOT); gb.box(-0.22, 0.9, 0, 0.08, 0.5, 0.08, PC.mist, BOT);
+  gb.box(0, 0.8, 0, 0.5, 0.12, 0.3, PC.slate2); gb.box(0, 0.88, 0, 0.54, 0.54, 0.32, PC.white);
+  gb.box(0.335, 0.9, 0, 0.13, 0.5, 0.14, PC.mist, BOT); gb.box(-0.335, 0.9, 0, 0.13, 0.5, 0.14, PC.mist, BOT);
   var gh = SC.geo.builder();
-  gh.box(0, 0, 0, 0.09, 0.05, 0.09, PC.white); gh.box(0, 0.04, 0, 0.2, 0.22, 0.21, PC.white);
-  gh.box(0, 0.2, -0.01, 0.215, 0.07, 0.225, PC.slate3); gh.box(0, 0.06, -0.1, 0.215, 0.16, 0.03, PC.slate3);
+  gh.box(0, 0, 0, 0.14, 0.05, 0.14, PC.white); gh.box(0, 0.04, 0, 0.34, 0.32, 0.34, PC.white);
+  gh.box(0, 0.3, -0.01, 0.36, 0.09, 0.36, PC.slate3); gh.box(0, 0.08, -0.165, 0.36, 0.24, 0.04, PC.slate3);
   var gl = SC.geo.builder();
-  gl.box(0, -0.86, 0, 0.12, 0.84, 0.13, PC.white, BOT); gl.box(0, -0.86, 0.04, 0.12, 0.07, 0.24, PC.slate3, BOT);
+  gl.box(0, -0.86, 0, 0.21, 0.84, 0.22, PC.white, BOT); gl.box(0, -0.86, 0.05, 0.21, 0.09, 0.32, PC.slate3, BOT);
   WK.bodyM = inst(gb, WKN, true); WK.headM = inst(gh, WKN, true); WK.legM = inst(gl, WKN * 2, true);
   for (i = 0; i < WKN; i++) {
     var w = { on: false, kind: 0, x: 0, y: 0, z: 0, yaw: 0, spd: 1.3, ph: R.float(0, TAU), sc: R.float(0.86, 1.04), moving: false,
@@ -1064,7 +1068,7 @@ function buildWalkers() {
   // terrace standing fans (30): front of The Bluff, facing the court
   for (i = 0; i < 30; i++, n++) {
     var t = WK[n];
-    t.on = true; t.kind = 0; t.x = -14 + (i % 10) * 3.1 + R.float(-0.5, 0.5); t.z = 21.6 + Math.floor(i / 10) * 1.1 + R.float(-0.2, 0.2);
+    t.on = true; t.kind = 0; t.x = -14 + (i % 10) * 3.1 + R.float(-0.5, 0.5); t.z = 24.2 + Math.floor(i / 10) * 1.9 + R.float(-0.6, 0.6);
     t.y = 0; t.yaw = Math.PI + R.float(-0.25, 0.25);
   }
   // strollers (24): boardwalk and beach
@@ -1168,7 +1172,7 @@ function walkersUpdate(dt, info) {
     var s = w.sc, yaw = w.yaw + (w.kind === 0 || w.kind === 2 ? 0.06 * Math.sin(T * 0.5 + w.ph) : 0), c = Math.cos(yaw), sn = Math.sin(yaw);
     wm(bA, i, w.x, w.y + bob, w.z, yaw, 0, s);
     wm(hA, i, w.x, w.y + bob + 1.42 * s, w.z, yaw + (w.kind === 2 ? 0 : 0.2 * Math.sin(T * 0.4 + w.ph * 3)), 0, s);
-    var hx = 0.09 * s;
+    var hx = 0.135 * s;
     wm(lA, i * 2, w.x - c * hx, w.y + bob + 0.86 * s, w.z + sn * hx, yaw, sw, s);
     wm(lA, i * 2 + 1, w.x + c * hx, w.y + bob + 0.86 * s, w.z - sn * hx, yaw, -sw, s);
   }
