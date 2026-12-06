@@ -26,8 +26,8 @@ tools/smoke.js       boots the whole page in node (three.js + fake DOM, no WebGL
                      across surfaces/time/weather/cameras; fails on any console.error or stall
 ```
 
-`npm run build | lint | sim -- 40 | smoke | check`. `sim`/`smoke` are wrapped in `flock` so only
-one heavy node process runs at a time on this machine.
+`npm run build | lint | sim -- 40 | smoke | check`. `sim` and `smoke` are memory-heavy, so run one
+at a time.
 
 Every source file is wrapped by the build as
 `;(function (SC, THREE) {'use strict'; <file> })(window.SC, window.THREE);`

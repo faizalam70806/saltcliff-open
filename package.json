@@ -5,9 +5,9 @@
   "description": "Real-time 3D pixel-art diorama of the Saltcliff Open tennis final",
   "scripts": {
     "build": "node tools/build.js",
-    "lint": "node tools/build.js && flock /tmp/claude-1000/s/341953038972/scratchpad/heavy.lock node --max-old-space-size=600 tools/lint.js",
-    "sim": "node tools/build.js && flock /tmp/claude-1000/s/341953038972/scratchpad/heavy.lock node --max-old-space-size=512 tools/sim.js",
-    "smoke": "node tools/build.js && flock /tmp/claude-1000/s/341953038972/scratchpad/heavy.lock node --max-old-space-size=600 tools/smoke.js",
+    "lint": "node tools/build.js && node --max-old-space-size=600 tools/lint.js",
+    "sim": "node tools/build.js && node --max-old-space-size=512 tools/sim.js",
+    "smoke": "node tools/build.js && node --max-old-space-size=600 tools/smoke.js",
     "check": "npm run lint && npm run smoke"
   }
 }
