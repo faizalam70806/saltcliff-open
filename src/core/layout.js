@@ -137,7 +137,10 @@ L.CUT_SECTIONS = L.SECTIONS.map(function (s) {
   return { id: s.id, kind: 'stand', outward: s.outward, centre: centre };
 }).concat(L.SECTIONS.map(function (s) {
   return { id: s.id + ':roof', kind: 'roof', stand: s.id, outward: s.outward };
-})).concat([{ id: 'ROOF', kind: 'bigroof', outward: { x: 0, z: 0 } }]);
+})).concat([{ id: 'ROOF', kind: 'bigroof', outward: { x: 0, z: 0 } }]).concat(L.FLOOD_TOWERS.map(function (t, i) {
+  var n = Math.sqrt(t.x * t.x + t.z * t.z) || 1;   // floodlight towers fade like stands when in front of the court
+  return { id: 'TOWER-' + i, kind: 'stand', outward: { x: t.x / n, z: t.z / n } };
+}));
 
 // Seats: [{x, y (seat surface), z, yaw (faces the court), section, row, i}] — deterministic order.
 // Aisles: every aisleEvery-th seat slot along a row is left empty (venue draws aisle steps there).

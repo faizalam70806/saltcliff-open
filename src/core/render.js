@@ -18,7 +18,7 @@ var VS = [
 
 var POST_FS = [
   'varying vec2 vUv;',
-  'uniform sampler2D tColor; uniform sampler2D tDepth;',
+  'uniform sampler2D tColor; uniform highp sampler2D tDepth;',
   'uniform vec2 res; uniform float near; uniform float far; uniform float texelWorld;',
   'uniform float outline; uniform float dither; uniform float quant; uniform vec2 ditherOrigin;',
   'uniform vec3 palRGB[64]; uniform vec3 palLab[64];',
