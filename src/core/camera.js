@@ -197,7 +197,8 @@ CAM.apply = function () {
   var tw = R.texelWorld(CAM.zoom);
   var halfW = R.lowW * tw / 2, halfH = R.lowH * tw / 2;
   c.left = -halfW; c.right = halfW; c.top = halfH; c.bottom = -halfH;
-  c.near = 1; c.far = CAM.DIST * 2.4;
+  // low views (baseline, after quarter turns) clip whatever stands more than ~20 m in front of the target
+  c.near = CAM.elev < 16 ? CAM.DIST - 20 : 1; c.far = CAM.DIST * 2.4;
   c.updateMatrixWorld(true);
   // pixel snapping: move the camera to the nearest texel in its own right/up plane
   var e = c.matrixWorld.elements;

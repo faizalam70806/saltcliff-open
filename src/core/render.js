@@ -161,7 +161,8 @@ R.resize = function () {
 };
 
 // World size of one low-res texel for a given orthographic zoom (visible world height in metres)
-R.texelWorld = function (zoom) { return zoom / R.viewH; };
+// zoom = visible world height, but on portrait screens keep at least 1.25 × zoom of width visible
+R.texelWorld = function (zoom) { return Math.max(zoom / R.viewH, zoom * 1.25 / R.viewW); };
 
 R.render = function () {
   var r = R.renderer;
