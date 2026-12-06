@@ -1089,8 +1089,17 @@ function arrivalPath(secIdx) {
   if (ARR.paths[secIdx]) return ARR.paths[secIdx];
   var id = LY.SECTIONS[secIdx].id, ent0 = LY.ENTRANCES[id], A = SC.walk.ANCHORS, pts = null;
   try { pts = SC.walk.path({ x: A.pierEnd.x, z: A.pierEnd.z }, ent0, {}); } catch (err) { pts = null; }
+  if (pts) for (var q = 0; q < pts.length; q++) if (Math.abs(pts[q].x) < 12 && Math.abs(pts[q].z) < 21) { pts = null; break; }
   if (!pts || pts.length < 2) {
-    pts = [A.pierEnd, A.pierRoot, A.stairBottom, A.stairTop, A.plazaSouth, ent0].map(function (p) { return { x: p.x, y: groundY(p.x, p.z, 0), z: p.z }; });
+    // hand-laid route: up from the pier to the south plaza, then round the OUTSIDE of the bowl to the
+    // section's own gate — never a straight line across the court
+    var ring = [], RX = 27.5, RN = -37, RS = 30.5;
+    if (ent0.x > 21) ring = [{ x: RX, z: ent0.z }];
+    else if (ent0.x < -21) ring = [{ x: -RX, z: RS }, { x: -RX, z: ent0.z }];
+    else if (ent0.x > 1) ring = [{ x: RX, z: RN + 4 }];
+    else if (ent0.x < -1) ring = [{ x: -RX, z: RS }, { x: -RX, z: RN + 4 }];
+    else ring = [{ x: RX, z: RN }, { x: 0, z: RN }];
+    pts = [A.pierEnd, A.pierRoot, A.stairBottom, A.stairTop, A.plazaSouth].concat(ring, [ent0]).map(function (p) { return { x: p.x, y: groundY(p.x, p.z, 0), z: p.z }; });
   }
   ARR.paths[secIdx] = pts;
   return pts;
@@ -1099,7 +1108,7 @@ function spawnArrival() {
   for (var i = WK.firstFree; i < WKN; i++) {
     var w = WK[i];
     if (w.on) continue;
-    w.on = true; w.kind = 3; w.sec = rng.int(0, LY.SECTIONS.length - 1);
+    w.on = true; w.hurry = false; w.kind = 3; w.sec = rng.int(0, LY.SECTIONS.length - 1);
     w.path = arrivalPath(w.sec); w.pi = 1;
     var p0 = w.path[0];
     w.x = p0.x; w.y = p0.y; w.z = p0.z; w.sx = p0.x; w.sy = p0.y; w.sz = p0.z;
@@ -1114,6 +1123,17 @@ function onPhase(e) {
     ARR.active = true; ARR.spawned = 0; ARR.arrived = 0; ARR.timer = 0; ARR.manual = false; ARR.ramp = false;
     CR.fill = 0.12;
   } else if (ARR.active) { ARR.active = false; ARR.ramp = true; }
+  // nobody walks to a seat once the players are hitting: latecomers hurry during the walk-on and toss,
+  // and anyone still on the way when the warm-up starts is seated at once
+  if (WK && e.phase !== 'arrival') {
+    var settle = e.phase !== 'walkon' && e.phase !== 'toss';
+    for (var i = WK.firstFree; i < WKN; i++) {
+      var w = WK[i];
+      if (!w.on || w.kind !== 3) continue;
+      if (settle) { w.on = false; w.tr = 0; ARR.arrived++; } else if (!w.hurry) { w.hurry = true; w.spd *= 2.6; }
+    }
+    if (settle) ARR.ramp = true;
+  }
   if (e.phase === 'toss' || e.phase === 'warmup') {
     var u = ents.umpire;
     if (u && !u.seq && !u.mv && !(PU.dist2d(u.pos, LY.UMPIRE) < 0.3 && u.pos.y > 1)) PE.umpireToChair();
