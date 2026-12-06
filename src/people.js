@@ -610,8 +610,19 @@ function copyStrokePose(P, sp) {
 // ------------------------------------------------------------------ rig geometry (skinned, rigid)
 var skinMatC = null;
 function skinMat() {
-  if (!skinMatC) skinMatC = new THREE.MeshLambertMaterial({ vertexColors: true, skinning: true });
+  if (!skinMatC) skinMatC = fillLit(new THREE.MeshLambertMaterial({ vertexColors: true, skinning: true }), FILL.body, 'body');
   return skinMatC;
+}
+// Self-fill: floodlights sit high overhead, so upright figures catch little of them and sink to
+// silhouettes against the bright court. Add a fraction of each figure's own colour back in.
+var FILL = { body: { value: 0 }, crowd: { value: 0 } };
+function fillLit(mat, uniform, tag) {
+  mat.onBeforeCompile = function (shader) {
+    shader.uniforms.uFill = uniform;
+    shader.fragmentShader = 'uniform float uFill;\n' + shader.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * uFill;');
+  };
+  mat.customProgramCacheKey = function () { return 'sc-fill-' + tag; };
+  return mat;
 }
 var BOT = { bottom: true };
 function buildBody(b, si, base, spec, pv, s) {
@@ -881,7 +892,7 @@ var colTmp = null, instMat = null;
 function inst(builder, count, cast) {
   // own material: r128 reuses a shared material's instancing program even when it was compiled
   // without per-instance colour (another module's InstancedMesh), which would leave every fan white
-  if (!instMat) instMat = SC.geo.vc().clone();
+  if (!instMat) instMat = fillLit(SC.geo.vc().clone(), FILL.crowd, 'crowd');
   var m = new THREE.InstancedMesh(builder.geometry(), instMat, Math.max(1, count));
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   m.frustumCulled = false; m.castShadow = !!cast; m.receiveShadow = true;
@@ -1299,5 +1310,7 @@ PE.update = function (dt, info) {
   }
   updateProps(dt);
   crowdUpdate(dt, info);
+  var LIg = SC.lighting, ngt = LIg ? (LIg.night || 0) : 0, fl = LIg ? (LIg.flood || 0) : 0;
+  FILL.body.value = 0.42 * ngt * fl; FILL.crowd.value = 0.08 + 0.26 * ngt * fl;
   walkersUpdate(dt, info);
 };

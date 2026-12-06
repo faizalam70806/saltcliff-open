@@ -424,9 +424,10 @@ function buildLines() {
   V.lineGeo = g;
   writeLines(0, 0);
   g.computeBoundingSphere();
-  V.lineMat = new THREE.MeshPhongMaterial({ color: SC.palette.hex(PC.white), specular: 0x000000, shininess: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  V.lineMat = new THREE.MeshPhongMaterial({ color: SC.palette.hex(PC.white), emissive: 0x2a2a2a, specular: 0x000000, shininess: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   var m = new THREE.Mesh(g, V.lineMat);
-  m.receiveShadow = true; m.castShadow = false; m.name = 'court-lines';
+  m.receiveShadow = false;   // a low sun speckles thin flat quads with shadow-map noise; keep the lines clean
+  m.castShadow = false; m.name = 'court-lines';
   return m;
 }
 
@@ -791,7 +792,11 @@ CO.update = function (dt, info) {
     var projX = Math.sqrt(e[0] * e[0] + e[4] * e[4]), projZ = Math.sqrt(e[2] * e[2] + e[6] * e[6]), projY = Math.abs(e[5]);
     var texel = SC.render.texelWorld(SC.cam.zoom || 64);
     if (texel > 0 && isFinite(texel)) {
-      var minX = Math.min(0.6, 1.5 * texel / Math.max(0.25, projX)), minZ = Math.min(0.6, 1.5 * texel / Math.max(0.25, projZ));
+      // on-screen thickness of a line is its width measured ACROSS its run, not along the width axis:
+      // in a diagonal view that is ~0.66 of the naive figure, which left 1-texel staircases with gaps
+      var crossXZ = Math.abs(e[0] * e[6] - e[4] * e[2]);
+      var perpX = crossXZ / Math.max(0.05, projZ), perpZ = crossXZ / Math.max(0.05, projX);   // width along x / along z
+      var minX = Math.min(0.6, 1.6 * texel / Math.max(0.2, perpX)), minZ = Math.min(0.6, 1.6 * texel / Math.max(0.2, perpZ));
       if (Math.abs(minX - V.lastMinX) > V.lastMinX * 0.03 || Math.abs(minZ - V.lastMinZ) > V.lastMinZ * 0.03) {
         V.lastMinX = minX; V.lastMinZ = minZ;
         writeLines(minX, minZ);
