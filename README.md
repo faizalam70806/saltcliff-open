@@ -103,6 +103,6 @@ Plays 40 matches per surface and prints the statistics against the targets above
 
 ## Credits
 
-Built by [Faiz Alam](https://github.com/faizalam70806) with [Claude Code](https://claude.com/claude-code). Every player, nation, sponsor and place name is made up.
+Built by [Faiz Alam](https://github.com/faizalam70806). Every player, nation, sponsor and place name is made up.
 
 Released under the [MIT License](LICENSE).
